@@ -9,3 +9,5 @@ Feature: Wikipedia supports reading articles in many languages
     |language|title|
     |English |Wikipedia, the free encyclopedia|
     |Spanish |Wikipedia, la enciclopedia libre|
+    |bad click|title does not matter          |
+    |does not change page| title does not matter|

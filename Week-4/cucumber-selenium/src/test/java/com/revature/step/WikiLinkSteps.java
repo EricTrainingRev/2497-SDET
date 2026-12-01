@@ -4,7 +4,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.junit.jupiter.api.Assertions;
-
 import static com.revature.TestRunner.*;
 
 public class WikiLinkSteps {
@@ -18,6 +17,7 @@ public class WikiLinkSteps {
     }
     @Then("user should be sent to the {string} page")
     public void user_should_be_sent_to_the_page(String title) {
+        wikiHome.waitForPageToChange();
         Assertions.assertEquals(title, driver.getTitle());
     }
 }

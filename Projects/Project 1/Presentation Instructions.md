@@ -22,4 +22,4 @@
 - Write down what you want to say before the presentation
 - Make a slide deck (think power point) to provide visual aids for your presentation
     - don't just read off the slides
-- Everyone must participategit add .
+- Everyone must participate

@@ -1,80 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Window resize</title>
-</head>
-<body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 7</title>
+        <link rel="stylesheet" href="inform.css">
+        <!-- Page-specific styling: stacked, viewport-gated action buttons -->
+        <style>
+            .btn-col {
+                display: flex;
+                flex-direction: column;
+                gap: .6rem;
+            }
 
-    <p>You must resize the browser to make the buttons work. Once you click the two buttons the submit will become available</p>
+            /* The two viewport-gated buttons read as secondary actions;
+               Submit stays the sole primary (orange) button. */
+            .btn-secondary {
+                color: var(--blue);
+                background: var(--blue-deep);
+                border-color: var(--border-strong);
+                box-shadow: none;
+            }
 
-    <button disabled onclick="approveCheck1()">smaller than 600px by 600px</button>
-    <br>
+            .btn-secondary:hover:not(:disabled) {
+                background: var(--border-strong);
+                transform: none;
+            }
 
-    <button disabled onclick="approveCheck2()">larger than 600px by 600px</button>
+            /* A pressed approval step is struck out so the user can see
+               which button(s) have already been completed. */
+            .btn-done {
+                text-decoration: line-through;
+                opacity: .65;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="stage">
 
-    <button disabled onclick="submit()">Submit</button>
-    
-</body>
-<script>
-    const start = Date.now();
-    const [btn1,btn2, btn3] = document.getElementsByTagName("button");
-    let [check1,check2] = [false,false];
+            <header class="page-header">
+                <h1>Level 7</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
 
-        if(innerHeight <600 && innerWidth <600){
-            btn1.disabled = false;
-        }else{
-            btn1.disabled = true;
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Resize the window to unlock each button, press them both, then submit.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Resize the window larger than <strong>600px by 600px</strong> and press the second button.</li>
+                    <li>Resize the window smaller than <strong>600px by 600px</strong> and press the first button.</li>
+                    <li>Once both are pressed, <strong>Submit</strong> unlocks — click it.</li>
+                </ol>
+            </section>
+
+            <div class="btn-col">
+                <button disabled onclick="approveCheck1()" class="btn-secondary">smaller than 600px by 600px</button>
+                <button disabled onclick="approveCheck2()" class="btn-secondary">larger than 600px by 600px</button>
+                <button disabled onclick="submit()">Submit</button>
+            </div>
+
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
         }
 
-        if(innerHeight >600 && innerWidth >600){
-            btn2.disabled = false;
-        }else{
-            btn2.disabled = true;
+        setStatus("idle", "Not started");
+
+        // btn1/btn2/btn3 order must not change: the two viewport-gated
+        // approvals first, then the Submit button.
+        const btn1 = document.getElementsByTagName("button")[0];
+        const btn2 = document.getElementsByTagName("button")[1];
+        const btn3 = document.getElementsByTagName("button")[2];
+        let check1 = false, check2 = false;
+
+        // btn1 enables strictly under 600x600, btn2 strictly over.
+        // Order matters: the smaller-than button (btn1) only unlocks after
+        // the larger-than button (btn2) has been approved first.
+        function updateViewportButtons() {
+            btn2.disabled = !(innerHeight > 600 && innerWidth > 600);
+            btn1.disabled = !((innerHeight < 600 && innerWidth < 600) && check2);
         }
 
-
-
-    function approveCheck1(){
-        check1 = true;
-        if(check1 && check2){
-            btn3.disabled = false;
-        }
-    }
-
-    function approveCheck2(){
-        check2 = true;
-        if(check1 && check2){
-            btn3.disabled = false;
-        }
-    }
-
-    function submit(){
-        const time = Date.now() - start;
-        alert(`SUCCESS!!! Time: ${time} milleseconds from page load`)    
-    }
-
-
-    window.addEventListener("resize", event =>{
-
-        if(innerHeight <600 && innerWidth <600){
-            btn1.disabled = false;
-        }else{
-            btn1.disabled = true;
+        function approveCheck1() {
+            check1 = true;
+            btn1.classList.add("btn-done");
+            setStatus("progress", "In progress");
+            if (check1 && check2) btn3.disabled = false;
         }
 
-        if(innerHeight >600 && innerWidth >600){
-            btn2.disabled = false;
-        }else{
-            btn2.disabled = true;
+        function approveCheck2() {
+            check2 = true;
+            btn2.classList.add("btn-done");
+            setStatus("progress", "In progress");
+            if (check1 && check2) btn3.disabled = false;
         }
 
+        function submit() {
+            if (check1 && check2) {
+                setStatus("success", "Success");
+            } else {
+                setStatus("failure", "Failure");
+            }
+        }
 
-
-    });
-
-    
-</script>
+        // Apply the viewport gating on load and on every resize.
+        updateViewportButtons();
+        window.addEventListener("resize", updateViewportButtons);
+    </script>
 </html>

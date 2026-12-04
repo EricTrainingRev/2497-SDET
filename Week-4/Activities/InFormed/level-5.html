@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 5</title>
+        <link rel="stylesheet" href="inform.css">
+        <style>
+            .action-btn {
+                width: 100%;
+            }
+
+            /* Modal pinned to the card's top-right corner:
+               its bottom-left corner touches the card's top-right corner. */
+            .modal-dialog {
+                position: fixed;
+                margin: 0;
+                width: 240px;
+                padding: 1rem;
+                color: var(--text);
+                background: var(--surface);
+                border: 1px solid var(--border-strong);
+                border-radius: var(--radius-sm);
+                box-shadow: var(--shadow-card);
+            }
+
+            .modal-dialog h2 {
+                margin: 0 0 .6rem;
+                font-size: .8rem;
+                letter-spacing: .08em;
+                text-transform: uppercase;
+                color: var(--blue);
+            }
+
+            .modal-dialog p {
+                margin: 0 0 .8rem;
+                color: var(--text);
+            }
+
+            .modal-dialog .row {
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+                font-weight: 600;
+                margin-bottom: .8rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="stage">
+
+            <header class="page-header">
+                <h1>Level 5</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
+
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Work through the modal that appears, reach and check the box, then finish.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Click <strong>Start</strong> — it becomes <strong>Finish</strong> and a modal opens.</li>
+                    <li>Work through the modal until you can check the box.</li>
+                    <li>Click <strong>Finish</strong> once the box is checked.</li>
+                </ol>
+            </section>
+
+            <button type="button" id="actionBtn" class="action-btn">Start</button>
+
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+        const actionBtn = document.getElementById("actionBtn");
+        const stage = document.querySelector(".stage");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
+        setStatus("idle", "Not started");
+
+        // Corner anchoring for each of the 4 modals (hard-coded for now).
+        // Layer 1: top-right    (modal bottom-left touches card top-right)
+        // Layer 2: bottom-right (modal top-left touches card bottom-right)
+        // Layer 3: bottom-left  (modal top-right touches card bottom-left)
+        // Layer 4: top-left     (modal bottom-right touches card top-left)
+        function cornerPlacement(layer, rect, w, h) {
+            switch (layer) {
+                case 1: return { left: rect.right,      top: rect.top - h };
+                case 2: return { left: rect.right,      top: rect.bottom };
+                case 3: return { left: rect.left - w,   top: rect.bottom };
+                default: return { left: rect.left - w,  top: rect.top - h }; // layer 4: top-left
+            }
+        }
+
+        // Random depth (1-4) per page load — hidden so the participant must
+        // loop through modals until they find the checkbox.
+        const TOTAL = 1 + Math.floor(Math.random() * 4);
+        const boxChecked = { value: false };
+        const openDialogs = [];
+
+        function openLayer(layer) {
+            const dialog = document.createElement("dialog");
+            dialog.className = "modal-dialog";
+
+            const title = document.createElement("h2");
+            title.textContent = `Layer ${layer}`;
+            dialog.appendChild(title);
+
+            if (layer === TOTAL) {
+                const row = document.createElement("label");
+                row.className = "row";
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.className = "box-check";
+                cb.checked = boxChecked.value;
+                // Checking the box closes the whole stack, because a modal dialog
+                // inerts the page behind it (including the Finish button).
+                cb.addEventListener("change", () => {
+                    boxChecked.value = cb.checked;
+                    if (cb.checked) closeStack();
+                });
+                row.appendChild(cb);
+                row.appendChild(document.createTextNode("Check to complete the challenge"));
+                dialog.appendChild(row);
+            } else {
+                const para = document.createElement("p");
+                para.textContent = "Keep advancing until the checkbox appears.";
+                dialog.appendChild(para);
+
+                const next = document.createElement("button");
+                next.type = "button";
+                next.textContent = "Next";
+                next.addEventListener("click", () => openLayer(layer + 1));
+                dialog.appendChild(next);
+            }
+
+            document.body.appendChild(dialog);
+            dialog.showModal();
+
+            // Position after measuring, so the anchored corner meets the card corner.
+            const h = dialog.offsetHeight, w = dialog.offsetWidth;
+            const rect = stage.getBoundingClientRect();
+            const pos = cornerPlacement(layer, rect, w, h);
+            dialog.style.left = pos.left + "px";
+            dialog.style.top = pos.top + "px";
+
+            openDialogs.push(dialog);
+        }
+
+        function closeStack() {
+            while (openDialogs.length) {
+                openDialogs.pop().close();
+            }
+        }
+
+        // One-way: the first click flips Start -> Finish and opens modal 1 (top-right).
+        actionBtn.addEventListener("click", () => {
+            if (actionBtn.textContent === "Start") {
+                actionBtn.textContent = "Finish";
+                setStatus("progress", "In progress");
+                openLayer(1);
+            } else {
+                // Finish: the box must be checked to complete.
+                setStatus(boxChecked.value ? "success" : "failure",
+                          boxChecked.value ? "Success" : "Failure");
+            }
+        });
+    </script>
+</html>

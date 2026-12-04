@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 10</title>
+        <link rel="stylesheet" href="inform.css">
+        <!-- Page-specific styling: the hold-and-track play area -->
+        <style>
+            .play-area {
+                position: relative;
+                height: 260px;
+                border: 1px solid var(--border-strong);
+                border-radius: var(--radius-sm);
+                background: var(--surface-2);
+                overflow: hidden;
+                touch-action: none;   /* pointer events drive the drag */
+            }
+
+            .target-circle {
+                position: absolute;
+                width: 120px;
+                height: 120px;
+                border-radius: 50%;
+                border: 2px solid var(--orange);
+                background: rgba(233, 160, 99, .14);
+                box-shadow: 0 0 18px rgba(233, 160, 99, .25);
+            }
+
+            .hold-btn {
+                position: absolute;
+                width: 110px;
+                z-index: 2;
+            }
+
+            .progress-track {
+                height: 10px;
+                margin-top: 1rem;
+                border: 1px solid var(--border-strong);
+                border-radius: 999px;
+                background: var(--bg);
+                overflow: hidden;
+            }
+
+            .progress-fill {
+                height: 100%;
+                width: 0%;
+                background: var(--orange);
+                transition: width 80ms linear;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="stage">
+
+            <header class="page-header">
+                <h1>Level 10</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
+
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Press and hold the button, then drag it to keep it inside the moving circle for 5 seconds.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Press and hold the button — it follows your cursor.</li>
+                    <li>Drag it to stay inside the moving circle with your cursor.</li>
+                    <li>Keep it there for <strong>5 seconds</strong> — the bar fills. Let go or leave the circle and it resets.</li>
+                </ol>
+            </section>
+
+            <div class="play-area" id="playArea" aria-label="Hold and track play area">
+                <div class="target-circle" id="targetCircle"></div>
+                <button type="button" class="hold-btn" id="holdBtn">Hold &amp; drag</button>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-label="Hold progress"
+                 aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
+
+        setStatus("idle", "Not started");
+
+        const playArea = document.getElementById("playArea");
+        const circle = document.getElementById("targetCircle");
+        const btn = document.getElementById("holdBtn");
+        const fill = document.getElementById("progressFill");
+        const track = document.querySelector(".progress-track");
+
+        const NEED = 5000;          // ms of continuous in-circle hold to win
+        const CIRCLE_R = 60;        // px radius of the target circle
+
+        let done = false;
+        let dragging = false;
+        let heldMs = 0;
+        let lastTick = 0;
+
+        // ---------- Circle motion: bounce around the play area ----------
+        // 1.28/0.96 px per frame at ~62.5fps = 1.6 px/frame ≈ 100px/s.
+        let cx = 60, cy = 60, vx = 1.28, vy = 0.96;
+        function moveCircle() {
+            const area = playArea.getBoundingClientRect();
+            cx += vx;
+            cy += vy;
+            if (cx - CIRCLE_R < 0 || cx + CIRCLE_R > area.width) vx *= -1;
+            if (cy - CIRCLE_R < 0 || cy + CIRCLE_R > area.height) vy *= -1;
+            circle.style.left = (cx - CIRCLE_R) + "px";
+            circle.style.top = (cy - CIRCLE_R) + "px";
+        }
+        setInterval(moveCircle, 16);
+
+        // ---------- Drag: the button follows the cursor while held ----------
+        function placeButton() {
+            const area = playArea.getBoundingClientRect();
+            btn.style.left = (area.width / 2 - btn.offsetWidth / 2) + "px";
+            btn.style.top = (area.height / 2 - btn.offsetHeight / 2) + "px";
+        }
+        placeButton();
+
+        btn.addEventListener("pointerdown", (e) => {
+            if (done) return;
+            dragging = true;
+            if (btn.setPointerCapture) {
+                try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+            }
+            setStatus("progress", "In progress");
+            lastTick = performance.now();
+            tick();
+        });
+
+        btn.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const area = playArea.getBoundingClientRect();
+            let x = e.clientX - area.left - btn.offsetWidth / 2;
+            let y = e.clientY - area.top - btn.offsetHeight / 2;
+            x = Math.max(0, Math.min(x, area.width - btn.offsetWidth));
+            y = Math.max(0, Math.min(y, area.height - btn.offsetHeight));
+            btn.style.left = x + "px";
+            btn.style.top = y + "px";
+        });
+
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+            heldMs = 0;
+            fill.style.width = "0%";
+            track.setAttribute("aria-valuenow", "0");
+            if (!done) setStatus("idle", "Not started");
+        }
+        btn.addEventListener("pointerup", endDrag);
+        btn.addEventListener("pointercancel", endDrag);
+
+        // ---------- Progress: accumulates only while held AND inside ----------
+        function insideCircle() {
+            const b = btn.getBoundingClientRect();
+            const c = circle.getBoundingClientRect();
+            const dx = (b.left + b.width / 2) - (c.left + c.width / 2);
+            const dy = (b.top + b.height / 2) - (c.top + c.height / 2);
+            return Math.hypot(dx, dy) <= CIRCLE_R;
+        }
+
+        function tick() {
+            if (!dragging) return;
+            const now = performance.now();
+            const dt = now - lastTick;
+            lastTick = now;
+
+            if (insideCircle()) {
+                heldMs += dt;
+                const pct = Math.min(100, (heldMs / NEED) * 100);
+                fill.style.width = pct + "%";
+                track.setAttribute("aria-valuenow", Math.round(heldMs));
+                if (heldMs >= NEED) {
+                    done = true;
+                    setStatus("success", "Success");
+                    btn.disabled = true;
+                    btn.textContent = "Done";
+                    return;
+                }
+            } else {
+                // Strict rule: leaving the circle resets all progress.
+                heldMs = 0;
+                fill.style.width = "0%";
+                track.setAttribute("aria-valuenow", "0");
+            }
+            requestAnimationFrame(tick);
+        }
+    </script>
+</html>

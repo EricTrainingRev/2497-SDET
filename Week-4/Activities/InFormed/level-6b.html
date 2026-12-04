@@ -1,22 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-    <button onclick="approve()">Approve Gate 1</button>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 6 · Approve Gate 1</title>
+        <link rel="stylesheet" href="inform.css">
+    </head>
+    <body>
+        <main class="stage">
 
-</body>
-<script>
-    const bc = new BroadcastChannel('comm-channel');
+            <header class="page-header">
+                <h1>Gate 1</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Approval</p>
+            </header>
 
-    function approve(){
-        bc.postMessage("GATE 1");
-    }
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Approve this gate to unlock the Level 6 form.</p>
+            </section>
 
-</script>
+            <button type="button" onclick="approve()">Approve Gate 1</button>
+
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
+
+        setStatus("idle", "Not started");
+
+        const bc = new BroadcastChannel('comm-channel');
+        function approve() {
+            bc.postMessage("GATE 1");
+            setStatus("success", "Approved");
+        }
+    </script>
 </html>

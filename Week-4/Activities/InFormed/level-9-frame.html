@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 9 · Trapped Form</title>
+        <link rel="stylesheet" href="inform.css">
+        <style>
+            /* Embedded page: no full-canvas centering, just a compact panel
+               that sits inside the parent's card. */
+            body {
+                min-height: 0;
+                display: block;
+                padding: 1.25rem;
+                background: var(--surface-2);
+            }
+        </style>
+    </head>
+    <body>
+        <h2 class="target">Code to enter</h2>
+        <p id="code" class="target-value" aria-live="polite"></p>
+
+        <form>
+            <label for="codeInput">Code</label>
+            <input type="text" id="codeInput" required placeholder="match the code above">
+            <button type="submit" id="submitBtn">Submit</button>
+        </form>
+    </body>
+    <script>
+        // One random 4-digit code per load; the displayed value and the
+        // validation answer come from the SAME variable, so the display can
+        // never contradict the ground truth.
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById("code").innerText = code;
+
+        const input = document.getElementById("codeInput");
+
+        function post(state) {
+            parent.postMessage({ source: "level-9-frame", state: state }, "*");
+        }
+
+        input.addEventListener("input", () => post("progress"));
+
+        document.addEventListener("submit", function (event) {
+            event.preventDefault();
+            post(input.value === code ? "success" : "failure");
+        });
+    </script>
+</html>

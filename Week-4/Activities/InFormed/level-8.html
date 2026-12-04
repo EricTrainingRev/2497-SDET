@@ -1,44 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 8</title>
+        <link rel="stylesheet" href="inform.css">
+    </head>
+    <body>
+        <main class="stage">
 
-    <title>File Upload</title>
-</head>
-<body>
+            <header class="page-header">
+                <h1>Level 8</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
 
-    <p>upload a text file. The content should be Let's Go Gators</p>
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Upload a text file whose content is exactly <strong>Let's Go Gators</strong>.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Create a text file containing <strong>Let's Go Gators</strong>.</li>
+                    <li>Select it with the file input.</li>
+                    <li>Click <strong>Submit</strong>.</li>
+                </ol>
+            </section>
 
-    <input type="file" />
-    <button>Submit</button>
+            <!-- The form's flex-column layout (shared CSS) stretches the
+                 button full-width, matching every other level. -->
+            <form>
+                <label for="fileInput">Text file to upload</label>
+                <input type="file" id="fileInput">
+                <button type="submit" id="submitBtn">Submit</button>
+            </form>
 
-    
-</body>
-<script>
-    const input = document.getElementsByTagName("input")[0];
-    const btn = document.getElementsByTagName("button")[0];
-    const start = Date.now();
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
 
-    btn.addEventListener("click", function(event){
-        const file = input.files[0];
-        const reader = new FileReader();
-
-        reader.onload = event =>{
-            const text = event.target.result;
-
-            if(text === "Let's Go Gators"){
-                const time = Date.now() - start;
-                alert(`SUCCESS!!! Time: ${time} milliseconds from page load`)
-            }else{
-                alert("The text file content is wrong")
-            }
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
         }
 
-        reader.readAsText(file);
+        setStatus("idle", "Not started");
 
-    })
+        // input[0] order must not change.
+        const input = document.getElementsByTagName("input")[0];
 
-    
-    
+        // Choosing a file counts as progress.
+        input.addEventListener("change", () => setStatus("progress", "In progress"));
 
-</script>
+        // Submit fires from the form's submit button; preventDefault stops the
+        // default navigation so the (async) FileReader result can update the
+        // on-page status instead of the page reloading.
+        document.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const file = input.files[0];
+            if (!file) {
+                setStatus("failure", "Select a file");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                if (text === "Let's Go Gators") {
+                    setStatus("success", "Success");
+                } else {
+                    setStatus("failure", "Content is wrong");
+                }
+            };
+            reader.readAsText(file);
+        });
+    </script>
 </html>

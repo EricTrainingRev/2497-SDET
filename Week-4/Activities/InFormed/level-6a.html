@@ -1,56 +1,117 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <p>You must use the links to enable each approval gate. on their respective page. Only then will the submit button work</p>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 6</title>
+        <link rel="stylesheet" href="inform.css">
+        <!-- Page-specific styling: the approval gate rows -->
+        <style>
+            .gate-row {
+                display: flex;
+                align-items: center;
+                gap: .75rem;
+                padding: .8rem .2rem;
+            }
 
+            .gate-row + .gate-row {
+                border-top: 1px solid var(--border);
+            }
 
-    <form action="">
+            .gate-row .gate-label {
+                font-weight: 600;
+                color: var(--text);
+            }
 
-        <h5>Approval gate 1 <a href="level-6b.html">link</a></h5>
-        <input type="checkbox" disabled required>
+            .gate-row a {
+                margin-left: auto;
+                font-size: .85rem;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="stage">
 
-        <h5>Approval gate 2 <a href="level-6c.html">link</a></h5>
-        <input type="checkbox" disabled required>
-        <br>
+            <header class="page-header">
+                <h1>Level 6</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
 
-        <button  disabled>Submit</button>
-    </form>
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Approve both gates using their links, then submit.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Open each gate's <strong>link</strong> and approve it on its page.</li>
+                    <li>Return here once both are approved — the submit button unlocks.</li>
+                    <li>Click <strong>Submit</strong>.</li>
+                </ol>
+            </section>
 
-    
+            <h2 class="target">Approval gates</h2>
 
-    
-</body>
-<script>
-    const start = Date.now();
-    const bc = new BroadcastChannel('comm-channel');
+            <form>
+                <div class="gate-row">
+                    <input type="checkbox" disabled required id="gate1">
+                    <label class="gate-label" for="gate1">Approval gate 1</label>
+                    <a href="level-6b.html">link</a>
+                </div>
 
-    bc.onmessage = function(event){
-        if(event.data === "GATE 1"){
-            document.getElementsByTagName("input")[0].checked = true;
+                <div class="gate-row">
+                    <input type="checkbox" disabled required id="gate2">
+                    <label class="gate-label" for="gate2">Approval gate 2</label>
+                    <a href="level-6c.html">link</a>
+                </div>
+
+                <button disabled>Submit</button>
+            </form>
+
+        </main>
+    </body>
+    <script>
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
         }
 
-        if(event.data === "GATE 2"){
-            document.getElementsByTagName("input")[1].checked = true;
-        }
+        setStatus("idle", "Not started");
 
-        if(document.getElementsByTagName("input")[0].checked && document.getElementsByTagName("input")[1].checked){
-            document.getElementsByTagName("button")[0].disabled = false;
-        }
-       
-    };
+        // inputs[0] = gate 1, inputs[1] = gate 2 (order must not change).
+        const gate1 = document.getElementsByTagName("input")[0];
+        const gate2 = document.getElementsByTagName("input")[1];
+        const submitBtn = document.getElementsByTagName("button")[0];
 
-    document.addEventListener("submit", function(event){
+        const bc = new BroadcastChannel('comm-channel');
+        bc.onmessage = function (event) {
+            if (event.data === "GATE 1") {
+                gate1.checked = true;
+            }
+            if (event.data === "GATE 2") {
+                gate2.checked = true;
+            }
+            // Once at least one gate is approved the task is on its way.
+            if (gate1.checked || gate2.checked) {
+                setStatus("progress", "In progress");
+            }
+            if (gate1.checked && gate2.checked) {
+                submitBtn.disabled = false;
+            }
+        };
+
+        document.addEventListener("submit", function (event) {
             event.preventDefault();
-            const time = Date.now() - start;
-            alert(`SUCCESS!!! Time: ${time} milleseconds from page load`)
+            if (gate1.checked && gate2.checked) {
+                setStatus("success", "Success")
+            } else {
+                setStatus("failure", "Failure")
+            }
         });
-   
-
-</script>
+    </script>
 </html>

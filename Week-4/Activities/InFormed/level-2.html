@@ -1,149 +1,228 @@
 <!DOCTYPE html>
-<html>
-    <head></head>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 2</title>
+        <link rel="stylesheet" href="inform.css">
+
+        <!-- Page-specific styling: the values table + control layout -->
+        <style>
+            .values-title {
+                margin-top: .5rem;
+            }
+
+            .values-table {
+                margin: 0 0 1.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-sm);
+                background: var(--surface-2);
+                overflow: hidden;
+            }
+
+            .values-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: .75rem;
+                padding: .6rem .9rem;
+            }
+
+            .values-row + .values-row {
+                border-top: 1px solid var(--border);
+            }
+
+            .values-row dt {
+                margin: 0;
+                font-weight: 600;
+                color: var(--text);
+            }
+
+            .values-row dd {
+                margin: 0;
+                font-weight: 700;
+                color: var(--orange);
+                text-align: right;
+            }
+
+            .choice {
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                padding: .15rem 0;
+            }
+
+            .submit-choices {
+                display: flex;
+                gap: .5rem;
+            }
+
+            .submit-choices button {
+                flex: 1;
+            }
+        </style>
+    </head>
     <body>
-        <h3>Input Values</h3>
-        <dl>
-            <dt>Dropdown</dt>
-            <dd>3</dd>
+        <main class="stage">
 
-            <dt>Checkbox</dt>
-            <dd>All of them</dd>
+            <header class="page-header">
+                <h1>Level 2</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
 
-            <dt>Radio</dt>
-            <dd>2</dd>
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Set every control to match the values in the table, then submit with the correct button.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Read the required values from the table below.</li>
+                    <li>Set the dropdown, tick <strong>exactly the checkboxes</strong> the table lists, choose the correct radio, and set the date to match the table.</li>
+                    <li>Click the button whose number matches the table's <strong>Button to submit</strong> row.</li>
+                </ol>
+            </section>
 
-            <dt>Date</dt>
-            <dd>9/20</dd>
+            <h2 class="target values-title">Input Values</h2>
+            <dl class="values-table">
+                <div class="values-row"><dt>Dropdown</dt><dd>3</dd></div>
+                <div class="values-row"><dt>Checkbox</dt><dd>All of them</dd></div>
+                <div class="values-row"><dt>Radio</dt><dd>2</dd></div>
+                <div class="values-row"><dt>Date</dt><dd>9/20</dd></div>
+                <div class="values-row"><dt>Button to submit</dt><dd>3</dd></div>
+            </dl>
 
-            <dt>Button to submit</dt>
-            <dd>3</dd>
+            <form>
 
-        </dl>
-        <form>
+                <label for="input1">Dropdown</label>
+                <select name="input1">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                </select>
 
-            <label for="input1">Dropdown</label>
-            <select name="input1"> 
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-            </select>
+                <fieldset>
+                    <legend>Check Box</legend>
 
-            <fieldset>
-                <legend>Check Box</legend>
+                    <div class="choice">
+                        <input type="checkbox" name="checkbox1" id="checkbox1">
+                        <label for="checkbox1">check1</label>
+                    </div>
 
-                <label for="checkbox1">check1</label>
-                <input type="checkbox" name="checkbox1">
-    
-                <label for="checkbox2">check2</label>
-                <input type="checkbox" name="checkbox2">
-                
-                <label for="checkbox3">check3</label>
-                <input type="checkbox" name="checkbox3">
-            </fieldset>
+                    <div class="choice">
+                        <input type="checkbox" name="checkbox2" id="checkbox2">
+                        <label for="checkbox2">check2</label>
+                    </div>
 
+                    <div class="choice">
+                        <input type="checkbox" name="checkbox3" id="checkbox3">
+                        <label for="checkbox3">check3</label>
+                    </div>
+                </fieldset>
 
+                <fieldset>
+                    <legend>Radio Buttons</legend>
 
+                    <div class="choice">
+                        <input type="radio" name="radio" value="1" id="radio1">
+                        <label for="radio1">1</label>
+                    </div>
 
-            <fieldset>
-                <legend>Radio Buttons</legend>
+                    <div class="choice">
+                        <input type="radio" name="radio" value="2" id="radio2">
+                        <label for="radio2">2</label>
+                    </div>
 
-                
-                <input type="radio" name="radio" value="1">
-                <label>1</label>
-                <br/>
-                
-                
-                <input type="radio" name="radio" value="2">
-                <label>2</label>
-                <br/>
+                    <div class="choice">
+                        <input type="radio" name="radio" value="3" id="radio3">
+                        <label for="radio3">3</label>
+                    </div>
+                </fieldset>
 
-                <input type="radio" name="radio" value="3">
-                <label>3</label>
-                <br/>
-            </fieldset>
+                <label for="dateInput">Date</label>
+                <input type="date" name="dateInput" id="dateInput">
 
+                <div class="submit-choices">
+                    <button type="button">1</button>
+                    <button type="button">2</button>
+                    <button type="button">3</button>
+                </div>
 
+            </form>
 
-            <input type="date" name="dateInput">
-
-            <div>
-                <button type="button">1</button>
-                <button type="button">2</button>
-                <button type="button">3</button>                
-            </div>
-
-
-        </form>
+        </main>
     </body>
     <script>
-        const start = Date.now();
-        let dropValue;
-        let dateValue;
-        let radioValue;
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+        const form = document.querySelector("form");
 
-        (()=>{
-            const buttons = document.getElementsByTagName("button");
-            const dds = document.getElementsByTagName("dd");
-            const dateInput = document.getElementsByTagName("input")[6];
-            const rand = Math.random();
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
 
+        setStatus("idle", "Not started");
 
-            if(rand >0.67){
-                buttons[2].type ="submit"
-                dds[0].innerText = 3;
-                dropValue = 3
-                dds[3].innerText = "2019-09-22";  
-                dateValue = "2019-09-22";
-                dds[4].innerText = 3;      
-                radioValue = 3;     
-                return;
-            }
+        // Pick one scenario. The value table is derived from the SAME source
+        // as the answer, so the display can never contradict the ground truth.
+        const scenarios = [
+            { button: 0, drop: 1, radio: 1, date: "2023-11-11", checks: [1, 2, 3] },
+            { button: 1, drop: 2, radio: 2, date: "2018-07-17", checks: [1, 3] },
+            { button: 2, drop: 3, radio: 3, date: "2019-09-22", checks: [2] },
+            { button: 0, drop: 2, radio: 3, date: "2021-03-05", checks: [1, 2] },
+            { button: 1, drop: 3, radio: 1, date: "2017-12-01", checks: [3] },
+            { button: 2, drop: 1, radio: 2, date: "2020-06-18", checks: [1, 2, 3] },
+            { button: 0, drop: 3, radio: 2, date: "2022-09-30", checks: [2, 3] },
+            { button: 1, drop: 1, radio: 3, date: "2016-05-24", checks: [1] },
+            { button: 2, drop: 2, radio: 1, date: "2024-01-15", checks: [1, 3] },
+            { button: 0, drop: 1, radio: 2, date: "2015-08-08", checks: [1, 2, 3] }
+        ];
+        const s = scenarios[Math.floor(Math.random() * scenarios.length)];
 
-            if(rand > 0.33){
-                buttons[1].type ="submit"
-                dds[0].innerText = 2;
-                dropValue = 2;
-                dds[3].innerText = "2018-07-17"; 
-                dateValue = "2018-07-17"; 
-                dds[4].innerText = 2; 
-                radioValue = 2;           
-                return;
-            }
+        const buttons = document.getElementsByTagName("button");
+        buttons[s.button].type = "submit";
 
-            buttons[0].type ="submit"
-            dds[0].innerText = 1;
-            dropValue = 1;
-            dds[3].innerText = "2023-11-11";  
-            dateValue = "2023-11-11";  
-            dds[4].innerText = 1;
-            radioValue = 2;  
-            
-                
-        })()
+        const [dropValue, radioValue, dateValue] = [s.drop, s.radio, s.date];
+        const boxLabel = s.checks.length === 3 ? "All of them"
+            : (s.checks.length === 1 ? `Box ${s.checks[0]}`
+            : `Boxes ${s.checks.join(" and ")}`);
+        const dds = document.getElementsByTagName("dd");
+        const display = [s.drop, boxLabel, s.radio, s.date, s.button + 1];
+        // getElementsByTagName returns an HTMLCollection (no .forEach) -> use an index loop
+        for (let i = 0; i < dds.length; i++) {
+            dds[i].innerText = display[i];
+        }
 
+        // Interacting with any control flips the status to in progress.
+        form.addEventListener("input", () => setStatus("progress", "In progress"));
+        form.addEventListener("change", () => setStatus("progress", "In progress"));
 
         document.addEventListener("submit", function(event){
-            event.preventDefault()
+            event.preventDefault();
 
-            const data = new FormData(event.target)
+            const data = new FormData(event.target);
+            const input1 = data.get("input1");
+            const radio = data.get("radio");
+            const date = data.get("dateInput");
 
-            const input1 = data.get("input1")
-            const checkbox1 = data.get("checkbox1")
-            const checkbox2 = data.get("checkbox2")
-            const checkbox3 = data.get("checkbox3")
-            const radio = data.get("radio")
-            const date = data.get("dateInput")
-            const info = {input1,checkbox1,checkbox2,checkbox3,radio,date};
+            // checkboxes must match the table exactly (tick the listed ones, leave the rest off)
+            const isChecked = n => data.get("checkbox" + n) !== null;
+            const boxesOk = [1, 2, 3].every(n => isChecked(n) === s.checks.includes(n));
 
-            if(input1 == dropValue && checkbox1 && checkbox2 && checkbox3 && radio == radioValue && date == dateValue){
-                const time = Date.now() - start;
-                alert(`SUCCESS!!! Time: ${time} milleseconds from page load`)
-                
+            const ok =
+                input1 === String(dropValue) &&
+                boxesOk &&
+                radio === String(radioValue) &&
+                date === dateValue;
+
+            if(ok){
+                setStatus("success", "Success")
             }else{
-                alert("FAILURE!!! Input value does not equal Name to input")
+                setStatus("failure", "Failure")
             }
-
         });
 
 

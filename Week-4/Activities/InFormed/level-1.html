@@ -1,35 +1,70 @@
 <!DOCTYPE html>
-<html>
-    <head></head>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 1</title>
+        <link rel="stylesheet" href="inform.css">
+    </head>
     <body>
+        <main class="stage">
 
-        <h2>Name to input</h2>
-        <p id="randomString"></p>
+            <header class="page-header">
+                <h1>Level 1</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
 
-        <form>
-            <input id="nameInput" type="text" required placeholder="match from random name"/>
-            <button>Submit</button>
-        </form>
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Type the exact name shown into the field and submit it.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Read the name from the panel below.</li>
+                    <li>Type the exact name into the input.</li>
+                    <li>Click <strong>Submit</strong>.</li>
+                </ol>
+            </section>
 
+            <label class="target" for="nameInput">Name to input</label>
+            <p id="randomString" class="target-value" aria-live="polite"></p>
+
+            <form>
+                <input id="nameInput" type="text" required placeholder="match from random name"/>
+                <button>Submit</button>
+            </form>
+
+        </main>
     </body>
     <script>
-        const start = Date.now();
         const rando = Math.random();
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
 
         document.getElementById("randomString").innerText = `Joe-${rando}`
         const nameInput = document.getElementById("nameInput")
 
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
+
+        setStatus("idle", "Not started");
+
+        nameInput.addEventListener("input", function(){
+            setStatus("progress", "In progress")
+        });
+
         document.addEventListener("submit", function(event){
             event.preventDefault();
-            const time = Date.now() - start;
             if(nameInput.value === `Joe-${rando}`){
-                alert(`SUCCESS!!! Time: ${time} milleseconds from page load`)
+                setStatus("success", "Success")
             }else{
-                alert("FAILURE!!! Input value does not equal Name to input")
+                setStatus("failure", "Failure")
             }
-            
-            
         });
-    
     </script>
 </html>

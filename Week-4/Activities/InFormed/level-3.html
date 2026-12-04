@@ -1,38 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
-
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>InFormed — Level 3</title>
+        <link rel="stylesheet" href="inform.css">
+        <style>
+            /* Hidden fields keep their layout slot so the card never resizes:
+               invisible-but-in-flow, instead of display:none (which collapses height). */
+            form input[type="text"][hidden] {
+                display: block;
+                visibility: hidden;
+            }
+        </style>
     </head>
     <body>
-        <form >
-        
-        <input type="text" required placeholder="something" hidden>
-        <input type="text" required placeholder="something">
-        <input type="text" required placeholder="something" hidden>
-        <input type="text" required placeholder="something">
-        <button>Submit</button>
-    </form>
+        <main class="stage">
+
+            <header class="page-header">
+                <h1>Level 3</h1>
+                <p id="status" class="status" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="status-text"></span>
+                </p>
+                <p class="badge">Form automation</p>
+            </header>
+
+            <section class="instructions">
+                <h2>Goal</h2>
+                <p>Fill all four fields and submit — but each field hides itself and reappears on its own timer.</p>
+                <h2>Steps</h2>
+                <ol>
+                    <li>Keep an eye on the fields — they appear and disappear on their own schedule.</li>
+                    <li>Type into each field as soon as it becomes visible so you catch every one.</li>
+                    <li>Click <strong>Submit</strong> once all four contain text.</li>
+                </ol>
+            </section>
+
+            <form>
+                <button>Submit</button>
+                <input type="text" required placeholder="something" hidden aria-label="Field 1">
+                <input type="text" required placeholder="something" aria-label="Field 2">
+                <input type="text" required placeholder="something" hidden aria-label="Field 3">
+                <input type="text" required placeholder="something" aria-label="Field 4">
+            </form>
+
+        </main>
     </body>
     <script>
-        const start = Date.now();
+        const status = document.getElementById("status");
+        const statusText = status.querySelector(".status-text");
+        const form = document.querySelector("form");
+
+        function setStatus(state, message) {
+            status.dataset.state = state;
+            statusText.textContent = message;
+        }
+
+        setStatus("idle", "Not started");
+
         const inputs = document.getElementsByTagName("input");
-        setInterval(()=>{
-            inputs[0].hidden = !inputs[0].hidden
-        },500)
-        setInterval(()=>{
-            inputs[1].hidden = !inputs[1].hidden
-        },700)
-        setInterval(()=>{
-            inputs[2].hidden = !inputs[2].hidden
-        },300)
-        setInterval(()=>{
-            inputs[3].hidden = !inputs[3].hidden
-        },1000)
+
+        // Each field appears/disappears on its own timer.
+        const timers = [[0, 500], [1, 700], [2, 300], [3, 1000]];
+        for (const [i, ms] of timers) {
+            setInterval(() => { inputs[i].hidden = !inputs[i].hidden; }, ms);
+        }
+
+        // Interacting with any field flips the status to in progress.
+        form.addEventListener("input", () => setStatus("progress", "In progress"));
 
         document.addEventListener("submit", function (event){
             event.preventDefault();
-            const time = Date.now() - start;
-            alert(`SUCCESS!!! Time: ${time} milleseconds from page load`)
+            // A hidden `required` field is exempt from browser validation while
+            // hidden, so success must require all four inputs to actually contain text.
+            const allFilled = inputs[0].value && inputs[1].value && inputs[2].value && inputs[3].value;
+            if (allFilled) {
+                setStatus("success", "Success")
+            } else {
+                setStatus("failure", "Failure")
+            }
         })
     </script>
 </html>

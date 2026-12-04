@@ -1,9 +1,6 @@
 package com.revature;
 
-import org.openqa.selenium.Alert;
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.interactions.Action;
 import org.openqa.selenium.interactions.Actions;
@@ -38,27 +35,17 @@ public class ActionsAPI {
             Map<Integer, WebElement> secondRowTargets = fillRowTargetMap(rows.get(1));
             Map<Integer, WebElement> thirdRowTargets = fillRowTargetMap(rows.getLast());
             new Actions(driver)
-                    .pause(Duration.ofSeconds(5))
                     .moveToElement(startButton)
                     .click()
                     .moveToElement(firstRowTargets.get(0))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(firstRowTargets.get(1))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(firstRowTargets.get(2))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(firstRowTargets.get(3))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(secondRowTargets.get(1))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(thirdRowTargets.get(3))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(thirdRowTargets.get(2))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(thirdRowTargets.get(1))
-                    .pause(Duration.ofSeconds(1))
                     .moveToElement(thirdRowTargets.get(0))
-                    .pause(Duration.ofSeconds(1))
                     .click(finishButton)
                     .perform();
 

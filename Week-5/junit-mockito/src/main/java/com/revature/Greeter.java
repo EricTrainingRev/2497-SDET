@@ -1,7 +1,7 @@
 package com.revature;
 
 public class Greeter {
-    public static String greet(String name){
+    public String greet(String name){
         if("Slagathor".equals(name)){
             throw new NoSlagathorException("Get out of here Slagathor!");
         }

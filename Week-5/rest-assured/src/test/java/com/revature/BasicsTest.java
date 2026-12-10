@@ -6,11 +6,13 @@ import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasSize;
 
 public class BasicsTest {
 
@@ -100,6 +102,18 @@ public class BasicsTest {
         vr.body("$.id", equalTo(101));
 
         System.out.println(createdPost);
+
+    }
+
+
+    @Disabled("example of how to add session cookie data for Planetarium tests")
+    @Test
+    public void temp(){
+        RestAssured.baseURI = "http://localhost:8080";
+        String loginPage = given().cookie("JSESSIONID", "bad session, or no session information")
+        .when().get("/planetarium/user/1/planet")
+        .then().statusCode(401).extract().asString();
+        System.out.println(loginPage);
 
     }
 

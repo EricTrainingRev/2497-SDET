@@ -6,8 +6,11 @@ import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -24,11 +27,18 @@ public class BasicsTest {
      */
 
     private static String posts;
+    private static String cookie;
 
     @BeforeAll
     public static void setup(){
         RestAssured.baseURI = "https://jsonplaceholder.typicode.com";
         posts = "/posts";
+    }
+
+    @BeforeEach
+    public void setupEach(){
+        // here is where I would generate a session token for each test
+        extractCookie();
     }
 
     @Test
@@ -106,15 +116,24 @@ public class BasicsTest {
     }
 
 
-    @Disabled("example of how to add session cookie data for Planetarium tests")
+//    @Disabled("example of how to add session cookie data for Planetarium tests")
     @Test
-    public void temp(){
+    public void addCookie(){
         RestAssured.baseURI = "http://localhost:8080";
-        String loginPage = given().cookie("JSESSIONID", "bad session, or no session information")
+        given().cookie("JSESSIONID", cookie)
         .when().get("/planetarium/user/1/planet")
-        .then().statusCode(401).extract().asString();
-        System.out.println(loginPage);
+        .then().statusCode(200);
 
+    }
+
+    // this helper method can be used to extract a login cookie for further reuse. I recommend replacing the hard
+    // coded String JSON with a credentials or user object and let Jackson handle serialization for you
+    public static void extractCookie(){
+        RestAssured.baseURI = "http://localhost:8080";
+        String loginBody = "{\"username\":\"Batman\",\"password\":\"Iamthenight1939\"}";
+        var cookies = given().body(loginBody).when().post("/login").cookies();
+        System.out.println(cookies.get("JSESSIONID"));
+        cookie = cookies.get("JSESSIONID");
     }
 
 }

@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: nimbus
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+open-meteo:
+  forecast-base-url: https://api.open-meteo.com
+  geocoding-base-url: https://geocoding-api.open-meteo.com
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

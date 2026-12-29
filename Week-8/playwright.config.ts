@@ -12,6 +12,7 @@ import { defineConfig, devices } from '@playwright/test';
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
+  // Playwright looks for ".spec." files in the given directory and sub directories
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -30,13 +31,18 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    // actionTimeout is similar to the implicit wait of Selenium: it tells Playwright to wait up to this amount of time
+    // for an element to be discovered and intractable
+    actionTimeout: 2000,
   },
 
   /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      // set headless mode to false if you want the browser to actually open during the testing
+      // running your tests with the --debug flag will automatically set headless to false
+      use: { ...devices['Desktop Chrome'], headless:false },
     },
 
     {

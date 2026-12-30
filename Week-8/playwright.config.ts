@@ -30,7 +30,7 @@ export default defineConfig({
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     // actionTimeout is similar to the implicit wait of Selenium: it tells Playwright to wait up to this amount of time
     // for an element to be discovered and intractable
     actionTimeout: 2000,

@@ -5,6 +5,7 @@
 * [1. Locators: The getBy* Family](#1-locators-the-getby-family)
 * [2. CSS & XPath Selectors](#2-css--xpath-selectors)
 * [3. Chaining, Scoping & Filtering](#3-chaining-scoping--filtering)
+    * [3.1 Handling Dialog Pop-Ups](#31-handling-dialog-pop-ups)
 * [4. Element Interaction](#4-element-interaction)
 * [5. Web-First Assertions](#5-web-first-assertions)
     * [5.1 Common Assertions](#51-common-assertions)
@@ -113,6 +114,64 @@ await page.locator('button.delete').last().click();
 
 > [!NOTE]
 > **`.nth()` is zero-based.** `.nth(0)` is the first match, `.nth(2)` the third. This is a common off-by-one source when porting from tools with 1-based indexing.
+
+### 3.1 Handling Dialog Pop-Ups
+
+**By default, Playwright auto-dismisses `alert`, `confirm`, and `prompt` dialogs** so they never block a test. When you need to assert on the dialog, assert its text, or actually interact with it, you must register a handler — otherwise you're just verifying a dialog you never saw.
+
+The `page.on('dialog', handler)` method tells Playwright what to do with every dialog emitted by the page. The handler receives a [`Dialog`](https://playwright.dev/docs/api/class-dialog) object and must call one of its response methods. **If no handler is attached, Playwright calls `dialog.dismiss()` automatically.**
+
+```javascript
+// Confirm the dialog message and accept it
+page.on('dialog', async (dialog) => {
+  console.log(`Dialog message: ${dialog.message()}`);
+  await dialog.accept();
+});
+
+// Trigger the action that opens the dialog
+await page.getByRole('button', { name: 'Delete' }).click();
+```
+
+| Dialog method | Purpose |
+| :--- | :--- |
+| `dialog.accept(value?)` | Click "OK" — for a `prompt`, optionally pass the text to enter |
+| `dialog.dismiss()` | Click "Cancel" or "Close" |
+| `dialog.message()` | Read the dialog's text (e.g. to assert it) |
+| `dialog.type()` | Which dialog kind: `'alert'`, `'confirm'`, `'prompt'`, `'beforeunload'` |
+| `dialog.defaultValue()` | The pre-filled value of a `prompt` field |
+| `dialog.accept()` / `dismiss()` | Must be called **exactly once**; the representational dialog is released only then |
+
+> [!WARNING]
+> **A dialog is a one-shot object.** Once you call `accept()` or `dismiss()`, it cannot be reused. If the same handler is registered globally, give it branching logic per `dialog.type()` (e.g. accept `confirm`s but dismiss `beforeunload`s) — don't assume every dialog deserves the same answer.
+
+```javascript
+// One handler, different behaviour per dialog kind
+page.on('dialog', async (dialog) => {
+  if (dialog.type() === 'confirm') {
+    await dialog.accept();      // click OK on confirmations
+  } else {
+    await dialog.dismiss();     // dismiss alerts, prompts, beforeunload
+  }
+});
+```
+
+**For slow dialogs, wait for the event instead of the handler.** The `page.on('dialog', ...)` callback fires the moment the dialog opens, so if it appears slowly, your code can race ahead. Awaiting the `dialog` event via `page.waitForEvent('dialog')` makes Playwright **pause until the dialog actually appears**, then hands you the `Dialog` object to act on:
+
+```javascript
+// Pause until the dialog shows up (waits for it, no race with slow UI)
+const [dialog] = await Promise.all([
+  page.waitForEvent('dialog'),              // waits for the dialog to open
+  page.getByRole('button', { name: 'Delete' }).click(), // triggers it
+]);
+
+console.log(dialog.message());   // inspect before responding
+await dialog.accept();           // respond after it has truly appeared
+```
+
+Wrapping the trigger and the `waitForEvent` in `Promise.all` is the safe pattern: it lets the click run and waits for the dialog in parallel, then you act on the dialog once it's guaranteed to exist.
+
+> [!TIP]
+> **Rule of thumb:** use `page.on('dialog', handler)` when you want every dialog globally handled (auto-accept/dismiss, or log them all). Use `await page.waitForEvent('dialog')` when you need the dialog's content or a precise, slow-appearing instance — pause first, then respond.
 
 [↑ Back to Table of Contents](#table-of-contents)
 
